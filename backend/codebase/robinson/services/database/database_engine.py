@@ -1,4 +1,5 @@
 import logging
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.engine import URL
 
 from robinson.services.database.providers import Providers
@@ -7,9 +8,21 @@ from robinson.config.models.database_config import DatabaseConfig
 from robinson.config.models.postgres_database_config import PostgresDatabaseConfig
 
 
-class Engine:
+class DatabaseEngine:
     def __init__(self):
-        self._postgres_url: URL = None
+        pass
+
+    def create_db_engine(self) -> Engine:
+        """
+        Creates a SQLAlchemy Engine based on the database configuration.
+
+        Returns:
+            Engine: The SQLAlchemy Engine instance.
+        """
+        database_url = self._resolve_database_provider_and_url()
+        engine = create_engine(database_url, pool_pre_ping=True)
+        logging.info("Database engine created successfully.")
+        return engine
 
     def _build_database_url(self, database_config: PostgresDatabaseConfig) -> URL:
         """
