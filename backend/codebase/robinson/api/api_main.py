@@ -1,7 +1,13 @@
+import logging
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from robinson.api.impl.rental import router as rental_router
 from robinson.config.loader import get_config
+from robinson.services.database.database import Database
 
 
 def create_app() -> FastAPI:
@@ -15,6 +21,18 @@ def create_app() -> FastAPI:
     api_prefix: str = get_config().boot.app.api.prefix
     swagger_enabled: bool = get_config().boot.app.swagger.enabled
 
+    # Lifespan function for initialization and cleanup
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+        # Database: it does not connect yet, the first query does
+        app.state.database = Database(get_config().boot.db)
+        logging.info("Application startup complete.")
+        try:
+            yield
+        finally:
+            logging.info("Application shutting down...")
+            app.state.database.dispose()
+
     # FastAPI app initialization
     app = FastAPI(
         root_path=get_config().boot.app.api.root,
@@ -24,6 +42,7 @@ def create_app() -> FastAPI:
         docs_url=f"{api_prefix}/docs" if swagger_enabled else None,
         redoc_url=None,  # f"{api_prefix}/redoc" if swagger_enabled else None,
         openapi_url=f"{api_prefix}/openapi.json" if swagger_enabled else None,
+        lifespan=lifespan,
         redirect_slashes=False,
     )
 
