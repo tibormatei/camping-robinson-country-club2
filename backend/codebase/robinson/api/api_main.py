@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -59,7 +59,10 @@ def create_app() -> FastAPI:
         try:
             session.execute(text("select 1"))
         except SQLAlchemyError:
-            return {"status": "503_SERVICE_UNAVAILABLE"}
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database is not available!"
+            )
         return {"status": "ok"}
 
     # Routes initialization
