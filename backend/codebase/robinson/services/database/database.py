@@ -17,7 +17,7 @@ class Database:
     def __init__(self, database_config: DatabaseConfig) -> None:
         self.logger = logging.getLogger(__name__)
         self.engine: Engine = self.create_db_engine(database_config)
-        self.session_local: sessionmaker[Session] = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=True)
+        self.session_factory: sessionmaker[Session] = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=True)
 
     def dispose(self) -> None:
         """
@@ -41,25 +41,25 @@ class Database:
         return engine
 
     def _resolve_database_provider_and_url(self, database_config: DatabaseConfig) -> URL:
-            """
-            Resolves the connection URL from the configured database provider.
-    
-            Args:
-                database_config: The database configuration object.
-    
-            Returns:
-                URL: The SQLAlchemy database connection URL.
-    
-            Raises:
-                RuntimeError: If the configured database provider is not supported.
-            """
-            if database_config.provider.lower() == Providers.POSTGRES:
-                return self._build_postgres_url(database_config.postgres)
-    
-            raise RuntimeError(
-                f"Unsupported or empty database provider: {repr(database_config.provider)}. "
-                f"Possible values: {[vendor for vendor in Providers]}"
-            )
+        """
+        Resolves the connection URL from the configured database provider.
+
+        Args:
+            database_config: The database configuration object.
+
+        Returns:
+            URL: The SQLAlchemy database connection URL.
+
+        Raises:
+            RuntimeError: If the configured database provider is not supported.
+        """
+        if database_config.provider.lower() == Providers.POSTGRES:
+            return self._build_postgres_url(database_config.postgres)
+
+        raise RuntimeError(
+            f"Unsupported or empty database provider: {repr(database_config.provider)}. "
+            f"Possible values: {[vendor.value for vendor in Providers]}"
+        )
 
     def _build_postgres_url(self, postgres_database_config: PostgresDatabaseConfig) -> URL:
         """
