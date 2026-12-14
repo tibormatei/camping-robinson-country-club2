@@ -1,9 +1,14 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
+from robinson.api.dependencies import get_db_session
 from robinson.api.impl.rental import router as rental_router
 from robinson.config.loader import get_config
 from robinson.services.database.database import Database
@@ -47,6 +52,14 @@ def create_app() -> FastAPI:
 
     @app.get(f"{api_prefix}/health", tags=["health"])
     async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get(f"{api_prefix}/health/database", tags=["health"])
+    async def health_database(session: Annotated[Session, Depends(get_db_session)]) -> dict[str, str]:
+        try:
+            session.execute(text("select 1"))
+        except SQLAlchemyError:
+            return {"status": "503_SERVICE_UNAVAILABLE"}
         return {"status": "ok"}
 
     # Routes initialization
