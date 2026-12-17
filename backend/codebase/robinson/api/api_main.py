@@ -3,12 +3,13 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from robinson.api.dependencies import get_db_session
+from robinson.api.error_responses import ErrorResponses
 from robinson.api.impl.rental import router as rental_router
 from robinson.config.loader import get_config
 from robinson.services.database.database import Database
@@ -50,19 +51,21 @@ def create_app() -> FastAPI:
         redirect_slashes=False,
     )
 
-    @app.get(f"{api_prefix}/health", tags=["health"])
+    @app.get(f"{api_prefix}/health", tags=["health"], summary="Application health.")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get(f"{api_prefix}/health/database", tags=["health"])
-    async def health_database(session: Annotated[Session, Depends(get_db_session)]) -> dict[str, str]:
+    @app.get(
+        f"{api_prefix}/health/database",
+        tags=["health"],
+        summary="Database health.",
+        responses={**ErrorResponses.DATABASE_UNAVAILABLE.response()}
+    )
+    def health_database(session: Annotated[Session, Depends(get_db_session)]) -> dict[str, str]:
         try:
             session.execute(text("select 1"))
-        except SQLAlchemyError:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Database is not available!"
-            )
+        except SQLAlchemyError as sql_alchemy_error:
+            raise ErrorResponses.DATABASE_UNAVAILABLE() from sql_alchemy_error
         return {"status": "ok"}
 
     # Routes initialization
