@@ -125,6 +125,6 @@ else
     "${CONTAINER_RUNTIME}" compose exec backend pytest
   else
     echo "💤 The backend container is not running, then creating a new test container."
-    "${CONTAINER_RUNTIME}" compose run --rm backend pytest
+    "${CONTAINER_RUNTIME}" compose run --rm --no-deps backend pytest
   fi
 fi
