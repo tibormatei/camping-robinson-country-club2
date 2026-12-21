@@ -1,0 +1,4 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/codebase/.venv/bin/python",
+  "python.analysis.extraPaths": ["backend/codebase"]
+}

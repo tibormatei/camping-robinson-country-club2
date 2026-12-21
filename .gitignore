@@ -7,7 +7,7 @@ kubeconfig
 .kube/
 
 # IDE
-.vscode/
+#.vscode/
 .idea/
 
 # Byte-compiled / optimized / DLL files
