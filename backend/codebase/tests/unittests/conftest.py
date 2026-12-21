@@ -14,6 +14,7 @@ from robinson.api.api_main import app, create_app
 def client() -> TestClient:
     return TestClient(app)
 
+
 @pytest.fixture(scope="session")
 def client_with_db() -> Iterator[TestClient]:
     """

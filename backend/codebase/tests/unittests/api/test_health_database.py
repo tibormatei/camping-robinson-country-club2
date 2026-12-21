@@ -39,10 +39,11 @@ class TestHealthDatabase:
         assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
         assert response.json() == {"detail": ErrorResponses.DATABASE_UNAVAILABLE.description}
 
-    def test_health_database_return_503_response_does_not_leak_connection_details(
+    def test_health_database_returns_503_response_does_not_leak_connection_details(
             self, client_with_unavailable_db: TestClient
         ) -> None:
         response = client_with_unavailable_db.get("/api/health/database")
 
-        for detail in ["127.0.0.1", "user-name","secret-password", "postgres"]:
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        for detail in ["127.0.0.1", "user-name", "secret-password", "postgres"]:
             assert detail not in response.text
