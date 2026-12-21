@@ -12,6 +12,6 @@ class TrailerTable(BaseOrm):
     __tablename__ = "trailer"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    trailer_capacity: Mapped[str] = mapped_column(String(7), unique=True, nullable=False)
+    trailer_capacity: Mapped[str] = mapped_column(String(10), unique=True, nullable=False)
     lei_price: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     eur_price: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
